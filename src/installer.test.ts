@@ -172,7 +172,6 @@ describe('cleanInstallation', () => {
       'bench',
       'doc',
       'ci',
-      '.github',
       '.git'
     ]
     for (const sub of nonEssentialDirs) {
@@ -180,6 +179,14 @@ describe('cleanInstallation', () => {
       fs.mkdirSync(subDir, {recursive: true})
       fs.writeFileSync(path.join(subDir, 'stub.txt'), 'stub')
     }
+
+    const matchersDir = path.join(dir, '.github', 'problem-matchers')
+    fs.mkdirSync(matchersDir, {recursive: true})
+    fs.writeFileSync(path.join(matchersDir, 'v.json'), '{"problemMatcher": []}')
+
+    const workflowsDir = path.join(dir, '.github', 'workflows')
+    fs.mkdirSync(workflowsDir, {recursive: true})
+    fs.writeFileSync(path.join(workflowsDir, 'ci.yml'), 'name: CI')
 
     const nonEssentialFiles = [
       'CHANGELOG.md',
@@ -223,11 +230,29 @@ describe('cleanInstallation', () => {
       'bench',
       'doc',
       'ci',
-      '.github',
       '.git'
     ]) {
       expect(fs.existsSync(path.join(tempDir, dir))).toBe(false)
     }
+    expect(fs.existsSync(path.join(tempDir, '.github', 'workflows'))).toBe(
+      false
+    )
+  })
+
+  test('keeps problem matchers that the runner reads asynchronously', () => {
+    mockVInstallation(tempDir)
+
+    cleanInstallation(tempDir)
+
+    expect(
+      fs.existsSync(path.join(tempDir, '.github', 'problem-matchers', 'v.json'))
+    ).toBe(true)
+    expect(
+      fs.readFileSync(
+        path.join(tempDir, '.github', 'problem-matchers', 'v.json'),
+        'utf8'
+      )
+    ).toBe('{"problemMatcher": []}')
   })
 
   test('removes non-essential files', () => {
