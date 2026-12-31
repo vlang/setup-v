@@ -9,7 +9,7 @@
     "format": "prettier --write '**/*.ts'",
     "format-check": "prettier --check '**/*.ts'",
     "lint": "eslint src/**/*.ts",
-    "package": "ncc build src/main.ts --source-map --license licenses.txt",
+    "package": "esbuild src/main.ts --bundle --platform=node --target=node24 --sourcemap --legal-comments=linked --outfile=dist/index.js",
     "test": "vitest run",
     "all": "npm run build && npm run format && npm run lint && npm run package && npm test"
   },
@@ -33,18 +33,18 @@
     "uuid": "^8.3.2"
   },
   "devDependencies": {
-
     "@types/node": "^26.5.1",
     "@types/uuid": "^8.3.4",
     "@typescript-eslint/eslint-plugin": "^8.69.0",
     "@typescript-eslint/parser": "^8.69.0",
     "@vercel/ncc": "^0.38.1",
+    "esbuild": "^0.28.2",
     "eslint": "^8.57.0",
     "eslint-plugin-github": "^5.1.8",
     "eslint-plugin-prettier": "^5.5.6",
     "js-yaml": "^5.4.1",
     "prettier": "3.9.6",
-    "vitest": "^5.0.0",
-    "typescript": "^5.2.0"
+    "typescript": "^5.2.0",
+    "vitest": "^5.0.0"
   }
 }
