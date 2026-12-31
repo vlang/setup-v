@@ -30,6 +30,8 @@ const NON_ESSENTIAL_FILES = [
   'CODE_OF_CONDUCT.md'
 ]
 
+const PROBLEM_MATCHERS_DIR = 'problem-matchers'
+
 export interface GetVlangRequest {
   authToken: string
   version: string
@@ -279,9 +281,14 @@ export function cleanInstallation(installDir: string): void {
 
   for (const dir of NON_ESSENTIAL_DIRS) {
     const dirPath = path.join(installDir, dir)
-    if (fs.existsSync(dirPath)) {
-      fs.rmSync(dirPath, {recursive: true, force: true})
+    if (!fs.existsSync(dirPath)) {
+      continue
     }
+    if (dir === '.github') {
+      cleanGithubDirectory(dirPath)
+      continue
+    }
+    fs.rmSync(dirPath, {recursive: true, force: true})
   }
 
   for (const file of NON_ESSENTIAL_FILES) {
@@ -289,6 +296,19 @@ export function cleanInstallation(installDir: string): void {
     if (fs.existsSync(filePath)) {
       fs.rmSync(filePath, {force: true})
     }
+  }
+}
+
+// V's build prints `::add-matcher::<installDir>/.github/problem-matchers/v.json`
+// to the action log. The runner reads that file asynchronously, so deleting it
+// here can fail a successful build with "v.json not found". Keep the matchers
+// and remove the rest of `.github`.
+function cleanGithubDirectory(dirPath: string): void {
+  for (const entry of fs.readdirSync(dirPath)) {
+    if (entry === PROBLEM_MATCHERS_DIR) {
+      continue
+    }
+    fs.rmSync(path.join(dirPath, entry), {recursive: true, force: true})
   }
 }
 
