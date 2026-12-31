@@ -10,7 +10,7 @@ You will need [Node.js](https://nodejs.org) (version 24 or later) and npm.
 ```bash
 npm ci
 npm run build      # compile TypeScript to lib/ (type-check)
-npm run package    # bundle src/ into the committed dist/index.js via ncc
+npm run package    # bundle src/ into the committed dist/index.js via esbuild
 npm run lint       # eslint
 npm run test       # vitest
 npm run all        # build + format + lint + package + test

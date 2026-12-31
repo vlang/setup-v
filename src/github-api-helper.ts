@@ -8,7 +8,6 @@ import * as path from 'path'
 import * as retryHelper from './retry-helper'
 import * as toolCache from '@actions/tool-cache'
 import {getExpectedChecksum} from './checksums'
-import {v4 as uuid} from 'uuid'
 
 export {getExpectedChecksum}
 
@@ -42,7 +41,7 @@ export async function downloadRepository(
 
   // Write archive to disk
   core.info('Writing archive to disk')
-  const uniqueId = uuid()
+  const uniqueId = crypto.randomUUID()
   const archivePath = path.join(installDir, `${uniqueId}.tar.gz`)
   await fs.promises.writeFile(archivePath, archiveData)
   archiveData = Buffer.from('') // Free memory
@@ -218,7 +217,7 @@ export async function downloadPrebuilt(
     return Buffer.from(raw as ArrayBuffer)
   })
 
-  const uniqueId = uuid()
+  const uniqueId = crypto.randomUUID()
   const archivePath = path.join(installDir, `${uniqueId}.zip`)
   await fs.promises.writeFile(archivePath, archiveData)
 
