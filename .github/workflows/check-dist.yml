@@ -25,13 +25,36 @@ jobs:
         run: npm ci
 
       - name: Rebuild the index.js file
-        run: npm run build
+        run: npm run package
+
+      - name: Smoke test bundled dist/index.js without node_modules
+        run: |
+          if grep -En "webpackMissingModule|Cannot find module" dist/index.js; then
+            echo "::error::dist/index.js contains missing-module stubs"
+            exit 1
+          fi
+          smoke_dir="$(mktemp -d)"
+          trap 'rm -rf "$smoke_dir"' EXIT
+          cp dist/index.js "$smoke_dir/index.js"
+          run_out="$(cd "$smoke_dir" && node index.js 2>&1 || true)"
+          echo "$run_out"
+          echo "$run_out" | grep -q "Input required and not supplied: token"
+          if echo "$run_out" | grep -Eq "webpackMissingModule|Cannot find module|MODULE_NOT_FOUND"; then
+            echo "::error::run() failed with module resolution error"
+            exit 1
+          fi
+          cleanup_out="$(cd "$smoke_dir" && STATE_isPost=true INPUT_TOKEN=dummy node index.js 2>&1)"
+          echo "$cleanup_out"
+          if echo "$cleanup_out" | grep -Eq "webpackMissingModule|Cannot find module|MODULE_NOT_FOUND"; then
+            echo "::error::cleanup() failed with module resolution error"
+            exit 1
+          fi
 
       - name: Compare the expected and actual dist/ directories
         id: diff
         run: |
           if [ "$(git diff --ignore-space-at-eol dist/ | wc -l)" -gt "0" ]; then
-            echo "Detected uncommitted changes after build.  See status below:"
+            echo "Detected uncommitted changes after package.  See status below:"
             git diff
             exit 1
           fi

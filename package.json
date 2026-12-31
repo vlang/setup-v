@@ -29,15 +29,12 @@
     "@actions/core": "^1.11.1",
     "@actions/github": "^5.1.1",
     "@actions/tool-cache": "^4.0.0",
-    "@octokit/rest": "^18.12.0",
-    "uuid": "^8.3.2"
+    "@octokit/rest": "^18.12.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
-    "@types/uuid": "^8.3.4",
     "@typescript-eslint/eslint-plugin": "^8.72.1",
     "@typescript-eslint/parser": "^8.72.1",
-    "@vercel/ncc": "^0.38.1",
     "esbuild": "^0.28.2",
     "eslint": "^8.57.0",
     "eslint-plugin-github": "^5.1.8",
